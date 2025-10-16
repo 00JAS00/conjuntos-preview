@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego de Conjuntos</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+body { 
+    font-family: 'Roboto', sans-serif; 
+    padding: 20px; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+    min-height: 100vh;
+    margin: 0;
+    color: #333;
+}
+h1 { 
+    text-align: center; 
+    color: #fff; 
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    margin-bottom: 30px;
+    font-weight: 700;
+    font-size: 2.5em;
+}
+label, input { 
+    font-size: 16px; 
+    font-family: 'Roboto', sans-serif;
+}
+#juego { 
+    margin-top: 20px; 
+    background: rgba(255, 255, 255, 0.95); 
+    padding: 30px; 
+    border-radius: 15px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+#conjuntos { 
+    background: #f8f9ff; 
+    padding: 15px; 
+    border-radius: 10px; 
+    margin-bottom: 20px;
+    font-family: monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    border-left: 5px solid #667eea;
+}
+#operacion { 
+    font-size: 1.2em; 
+    font-weight: 700; 
+    color: #667eea;
+    text-align: center;
+    margin: 20px 0;
+    padding: 10px;
+    background: #e8f0fe;
+    border-radius: 8px;
+}
+label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 400;
+    color: #555;
+}
+input[type="text"] { 
+    width: 100%; 
+    padding: 12px; 
+    border: 2px solid #ddd; 
+    border-radius: 8px; 
+    font-size: 16px;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+input[type="text"]:focus {
+    border-color: #667eea;
+    outline: none;
+}
+button { 
+    padding: 12px 24px; 
+    margin: 5px; 
+    font-size: 16px; 
+    cursor: pointer; 
+    border: none;
+    border-radius: 8px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 500;
+    transition: all 0.3s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+#verificarBtn {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+#verificarBtn:hover {
+    background: linear-gradient(135deg, #45a049, #3d8b40);
+}
+#siguienteBtn {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+    color: white;
+}
+#siguienteBtn:hover {
+    background: linear-gradient(135deg, #1976D2, #1565C0);
+}
+#resultado { 
+    margin-top: 20px; 
+    font-weight: bold; 
+    font-size: 1.1em;
+    text-align: center;
+    padding: 15px;
+    border-radius: 8px;
+    min-height: 20px;
+}
+#resultado.correcto {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+#resultado.incorrecto {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+@media (max-width: 600px) {
+    body { padding: 10px; }
+    h1 { font-size: 2em; }
+    #juego { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<h1>🎓 Juego de Conjuntos</h1>
+
+<div id="juego">
+  <div id="conjuntos"></div>
+  <div id="operacion"></div>
+  <label>Ingrese su respuesta en formato {1,2,3}:</label>
+  <input type="text" id="respuestaUsuario" size="20" placeholder="{ejemplo: 1,3,5}">
+  <button id="verificarBtn" onclick="verificarRespuesta()">Verificar Respuesta</button>
+  <p id="resultado"></p>
+  <button id="siguienteBtn" onclick="nuevoJuego()">Siguiente Juego</button>
+</div>
+
+<script>
+let U = [];
+let A = [];
+let B = [];
+let operacion = "";
+let resultadoReal = [];
+
+// Generar universo
+function generarUniverso() {
+    U = Array.from({length:20}, (_, i) => i+1);
+}
+
+// Generar subconjunto aleatorio
+function generarConjunto(base) {
+    return base.filter(() => Math.random() < 0.5);
+}
+
+// Operaciones
+function union(X,Y) { return Array.from(new Set([...X,...Y])); }
+function interseccion(X,Y) { return X.filter(x => Y.includes(x)); }
+function diferencia(X,Y) { return X.filter(x => !Y.includes(x)); }
+function complemento(X) { return U.filter(x => !X.includes(x)); }
+
+// Generar nueva partida
+function nuevoJuego() {
+    generarUniverso();
+    A = generarConjunto(U);
+    B = generarConjunto(U);
+
+    const operaciones = ["A ∪ B", "A ∩ B", "A - B", "U - A", "U - B"];
+    operacion = operaciones[Math.floor(Math.random() * operaciones.length)];
+
+    switch(operacion) {
+        case "A ∪ B": resultadoReal = union(A,B); break;
+        case "A ∩ B": resultadoReal = interseccion(A,B); break;
+        case "A - B": resultadoReal = diferencia(A,B); break;
+        case "U - A": resultadoReal = complemento(A); break;
+        case "U - B": resultadoReal = complemento(B); break;
+    }
+
+    document.getElementById("conjuntos").innerHTML = `U = {${U.join(', ')}}<br>A = {${A.join(', ')}}<br>B = {${B.join(', ')}}`;
+    document.getElementById("operacion").innerHTML = `Operación: ${operacion}`;
+    document.getElementById("respuestaUsuario").value = "";
+    document.getElementById("resultado").textContent = "";
+    document.getElementById("resultado").className = "";
+}
+
+// Verificar respuesta
+function verificarRespuesta() {
+    const input = document.getElementById("respuestaUsuario").value.trim();
+    if(!input.startsWith("{") || !input.endsWith("}")) {
+        document.getElementById("resultado").textContent = "Formato inválido. Debe ser {1,2,3}";
+        document.getElementById("resultado").className = "incorrecto";
+        return;
+    }
+
+    const elementos = input.substring(1,input.length-1).split(",");
+    let respuestaUsuario = [];
+    for(let el of elementos){
+        const num = parseInt(el.trim());
+        if(!isNaN(num)) respuestaUsuario.push(num);
+    }
+
+    // Comparar con resultado real
+    const resultadoSet = new Set(resultadoReal);
+    const respuestaSet = new Set(respuestaUsuario);
+
+    let iguales = resultadoSet.size === respuestaSet.size && [...resultadoSet].every(x => respuestaSet.has(x));
+
+    const resultadoEl = document.getElementById("resultado");
+    if(iguales) {
+        resultadoEl.textContent = "¡Correcto! ✅";
+        resultadoEl.className = "correcto";
+    } else {
+        resultadoEl.textContent = `Incorrecto ❌. El resultado era: {${resultadoReal.join(', ')}}`;
+        resultadoEl.className = "incorrecto";
+    }
+}
+
+// Iniciar la primera pregunta
+nuevoJuego();
+</script>
+</body>
+</html>
